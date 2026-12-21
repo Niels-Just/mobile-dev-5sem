@@ -12,13 +12,6 @@ export type DataSource = 'backend' | 'fixtures';
  */
 export const DATA_SOURCE: DataSource = 'backend';
 
-/**
- * Address autocomplete: Photon, a free search service on OpenStreetMap data (no
- * key, CORS-enabled, fair use only). It replaces DAWA, which closed in 2026 and
- * now answers 401. See src/api/backend/addresses.ts.
- */
-export const ADDRESS_AUTOCOMPLETE_URL = 'https://photon.komoot.io/api/';
-
 /** Collection names, as verified against the running instance. */
 export const COLLECTIONS = {
   users: 'users',

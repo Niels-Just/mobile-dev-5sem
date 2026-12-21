@@ -48,5 +48,4 @@ export const styles = StyleSheet.create({
   },
   footer: { paddingTop: spacing.lg, gap: spacing.sm, paddingHorizontal: spacing.xs },
   status: typography.body,
-  attribution: { fontSize: 11, color: colors.textMuted, marginTop: spacing.xs },
 });

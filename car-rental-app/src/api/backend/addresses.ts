@@ -1,79 +1,60 @@
-import { ADDRESS_AUTOCOMPLETE_URL } from '../config';
+import * as Location from 'expo-location';
+
 import type { AddressesApi, AddressSuggestion } from '../contract';
 import { ApiError, toApiError } from '../errors';
 
-const MAX_SUGGESTIONS = 8;
-// Denmark as west,south,east,north. It also covers a bit of Sweden and Germany,
-// so results are filtered on country code as well.
-const DENMARK = '8,54.5,15.3,57.8';
+/** Danish spelling variants made equal, fx "Rugårdsvej" and "rugaardsvej". */
+const normalise = (text: string) =>
+  text.toLowerCase().replace(/å/g, 'aa').replace(/ø/g, 'oe').replace(/æ/g, 'ae');
 
-/** The parts of a Photon result (a GeoJSON feature) the app reads. */
-export type PhotonFeature = {
-  geometry: { coordinates: [lon: number, lat: number] };
-  properties: {
-    osm_type: string;
-    osm_id: number;
-    type: string;
-    name?: string;
-    street?: string;
-    housenumber?: string;
-    postcode?: string;
-    city?: string;
-    countrycode?: string;
-  };
-};
-
-/** Streets become "keep typing" suggestions; addresses carry coordinates (lon first, then lat). */
-export function toAddressSuggestion(feature: PhotonFeature): AddressSuggestion | null {
-  const { osm_type, osm_id, type, name, street, housenumber, postcode, city, countrycode } =
-    feature.properties;
-  if (countrycode !== 'DK') return null;
-  const town = [postcode, city].filter(Boolean).join(' ');
-
-  if (type === 'street' && name) {
-    return {
-      kind: 'street',
-      label: town ? `${name}, ${town}` : name,
-      // the town goes along, or the next search finds the same street elsewhere;
-      // Photon also understands a house number typed after it
-      completion: town ? `${name}, ${town} ` : `${name} `,
-    };
-  }
-  if (!street || !housenumber) return null;
-  const [lon, lat] = feature.geometry.coordinates;
-  const address = `${street} ${housenumber}`;
-  return {
-    kind: 'address',
-    id: `${osm_type}${osm_id}`,
-    label: town ? `${address}, ${town}` : address,
-    coordinates: { lat, lon },
-  };
+/**
+ * Fx "Vestergade 10, 5000 Odense". Null unless it is the Danish street the user
+ * typed: the geocoder always answers something, even to a town or to nonsense.
+ */
+export function addressLabel(
+  query: string,
+  { street, isoCountryCode, postalCode, city }: Location.LocationGeocodedAddress,
+): string | null {
+  if (isoCountryCode !== 'DK' || !street) return null;
+  if (!normalise(query).includes(normalise(street))) return null;
+  // the position can land on the neighbour, so keep the number the user typed
+  // (up to three digits: four is a postal code)
+  const number = query.match(/\b\d{1,3}[a-z]?\b/i)?.[0].toUpperCase();
+  const town = [postalCode, city].filter(Boolean).join(' ');
+  return [[street, number].filter(Boolean).join(' '), town].filter(Boolean).join(', ');
 }
 
+/**
+ * Looks the address up with the phone's own geocoder: no key and no server of
+ * ours. It gives the best match only, so there is at most one suggestion.
+ */
 export const backendAddresses: AddressesApi = {
-  async suggest(text) {
+  async suggest(text): Promise<AddressSuggestion[]> {
     const query = text.trim();
     if (!query) return [];
 
-    const params = new URLSearchParams({
-      q: query,
-      limit: String(MAX_SUGGESTIONS),
-      bbox: DENMARK,
-    });
-    params.append('layer', 'house');
-    params.append('layer', 'street');
-
     try {
-      const response = await fetch(`${ADDRESS_AUTOCOMPLETE_URL}?${params}`);
-      if (!response.ok) {
-        throw new ApiError('unknown', 'Could not look up addresses.', response.status);
+      // Android only geocodes for apps that may use the location
+      const { granted } = await Location.requestForegroundPermissionsAsync();
+      if (!granted) {
+        throw new ApiError('unknown', 'Allow location access to search for an address.');
       }
-      const { features } = (await response.json()) as { features: PhotonFeature[] };
-      const suggestions = features
-        .map(toAddressSuggestion)
-        .filter((suggestion): suggestion is AddressSuggestion => suggestion !== null);
-      // OpenStreetMap splits a long street into parts with the same label
-      return [...new Map(suggestions.map((s) => [s.label, s])).values()];
+
+      const [match] = await Location.geocodeAsync(`${query}, Danmark`);
+      if (!match) return [];
+      const { latitude, longitude } = match;
+      // the geocoder answers with a position only, so ask what is there: the
+      // user must see which town was found before picking it
+      const [address] = await Location.reverseGeocodeAsync({ latitude, longitude });
+      const label = address ? addressLabel(query, address) : null;
+      if (!label) return [];
+      return [
+        {
+          id: `${latitude},${longitude}`,
+          label,
+          coordinates: { lat: latitude, lon: longitude },
+        },
+      ];
     } catch (cause) {
       throw toApiError(cause, 'Could not look up addresses.');
     }

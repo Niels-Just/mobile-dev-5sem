@@ -1,9 +1,8 @@
 /* ___ LocationPicker component _______________________
     Full-screen sheet for choosing where to search
     from: the user's current location, a Danish
-    address (autocompleted as you type - pick a street,
-    then a house number), or one of our rental
-    locations. Typing also filters the rental
+    address (looked up by the phone as you type), or
+    one of our rental locations. Typing also filters the rental
     locations locally, fx "arhus", "kbh" or "odense st".
     The parent decides what happens with the choice.
    ____________________________________________________*/
@@ -107,36 +106,15 @@ export function LocationPicker({ visible, title, selected, onSelect, onClose }: 
                   <Text>Use my current location</Text>
                 </Pressable>
                 {addresses.suggestions.length > 0 ? <Text>Addresses</Text> : null}
-                {addresses.suggestions.map((suggestion) =>
-                  suggestion.kind === 'street' ? (
-                    // a street has no position yet: fill it in and keep typing
-                    <Pressable
-                      key={`street-${suggestion.label}`}
-                      onPress={() => setQuery(suggestion.completion)}
-                      accessibilityRole="button"
-                    >
-                      <Text>{suggestion.label} …</Text>
-                    </Pressable>
-                  ) : (
-                    <Pressable
-                      key={suggestion.id}
-                      onPress={() =>
-                        choose({
-                          kind: 'address',
-                          label: suggestion.label,
-                          coordinates: suggestion.coordinates,
-                        })
-                      }
-                      accessibilityRole="button"
-                    >
-                      <Text>{suggestion.label}</Text>
-                    </Pressable>
-                  ),
-                )}
-                {addresses.suggestions.length > 0 ? (
-                  // required by OpenStreetMap's licence
-                  <Text style={styles.attribution}>© OpenStreetMap contributors</Text>
-                ) : null}
+                {addresses.suggestions.map(({ id, label, coordinates }) => (
+                  <Pressable
+                    key={id}
+                    onPress={() => choose({ kind: 'address', label, coordinates })}
+                    accessibilityRole="button"
+                  >
+                    <Text>{label}</Text>
+                  </Pressable>
+                ))}
                 {addresses.error ? <Text>{addresses.error}</Text> : null}
                 {places.length > 0 ? (
                   <Text style={styles.sectionTitle}>Our rental locations</Text>

@@ -58,14 +58,12 @@ export type RentalLocation = {
   coordinates: Coordinates;
 };
 
-/**
- * One autocomplete suggestion for the address search. A `street` has no
- * coordinates yet: picking it puts `completion` in the field so the user can
- * go on to type the house number. Only an `address` can be searched from.
- */
-export type AddressSuggestion =
-  | { kind: 'street'; label: string; completion: string }
-  | { kind: 'address'; id: string; label: string; coordinates: Coordinates };
+/** An address the user can search from. */
+export type AddressSuggestion = {
+  id: string;
+  label: string;
+  coordinates: Coordinates;
+};
 
 export type BookingStatus = 'active' | 'completed';
 
@@ -155,7 +153,7 @@ export type LocationsApi = {
 };
 
 export type AddressesApi = {
-  /** Danish addresses and street names matching what the user has typed so far. */
+  /** The Danish address best matching what the user has typed so far, or nothing. */
   suggest(text: string): Promise<AddressSuggestion[]>;
 };
 

@@ -10,7 +10,8 @@ import { useEffect, useState } from 'react';
 
 import { api, type AddressSuggestion } from '../api';
 
-const DEBOUNCE_MS = 250;
+// the phone refuses to geocode when asked too often
+const DEBOUNCE_MS = 500;
 // a single letter matches half the country, so wait for a bit more
 const MIN_LENGTH = 2;
 
