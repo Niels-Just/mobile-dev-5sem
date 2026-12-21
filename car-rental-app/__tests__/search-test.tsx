@@ -142,28 +142,47 @@ describe('resolveOrigin', () => {
   });
 });
 
-describe('address suggestions (DAWA)', () => {
-  const street = { type: 'vejnavn', tekst: 'Vestergade ', forslagstekst: 'Vestergade', data: {} };
+describe('address suggestions (Photon)', () => {
+  const town = { postcode: '5000', city: 'Odense C', countrycode: 'DK' };
+  const geometry = { coordinates: [ODENSE.lon, ODENSE.lat] as [number, number] };
+  const street = {
+    geometry,
+    properties: { osm_type: 'W', osm_id: 1, type: 'street', name: 'Vestergade', ...town },
+  };
   const address = {
-    type: 'adgangsadresse',
-    tekst: 'Vestergade 1, , 5000 Odense C',
-    forslagstekst: 'Vestergade 1, 5000 Odense C',
-    data: { id: 'a1', x: ODENSE.lon, y: ODENSE.lat },
+    geometry,
+    properties: {
+      osm_type: 'N',
+      osm_id: 2,
+      type: 'house',
+      street: 'Vestergade',
+      housenumber: '1',
+      ...town,
+    },
   };
 
-  it('maps streets to "keep typing" and addresses to coordinates (x is lon, y is lat)', () => {
+  it('maps streets to "keep typing" and addresses to coordinates (lon comes first)', () => {
     expect(toAddressSuggestion(street)).toEqual({
       kind: 'street',
-      label: 'Vestergade',
-      completion: 'Vestergade ',
+      label: 'Vestergade, 5000 Odense C',
+      completion: 'Vestergade, 5000 Odense C ',
     });
     expect(toAddressSuggestion(address)).toEqual({
       kind: 'address',
-      id: 'a1',
+      id: 'N2',
       label: 'Vestergade 1, 5000 Odense C',
       coordinates: ODENSE,
     });
-    expect(toAddressSuggestion({ ...address, data: { id: 'a2' } })).toBeNull();
+  });
+
+  it('skips places without a house number and addresses outside Denmark', () => {
+    const { properties } = address;
+    expect(
+      toAddressSuggestion({ geometry, properties: { ...properties, housenumber: undefined } }),
+    ).toBeNull();
+    expect(
+      toAddressSuggestion({ geometry, properties: { ...properties, countrycode: 'SE' } }),
+    ).toBeNull();
   });
 
   describe('suggest', () => {
@@ -172,10 +191,11 @@ describe('address suggestions (DAWA)', () => {
       global.fetch = realFetch;
     });
 
-    it('asks for access addresses matching the text', async () => {
+    it('asks for streets and addresses, and lists a split street once', async () => {
+      const otherPart = { ...street, properties: { ...street.properties, osm_id: 3 } };
       const fetchMock = jest.fn().mockResolvedValue({
         ok: true,
-        json: async () => [street, address],
+        json: async () => ({ features: [street, otherPart, address] }),
       });
       global.fetch = fetchMock;
 
@@ -184,7 +204,7 @@ describe('address suggestions (DAWA)', () => {
       expect(suggestions.map((s) => s.kind)).toEqual(['street', 'address']);
       const url = new URL(fetchMock.mock.calls[0][0]);
       expect(url.searchParams.get('q')).toBe('vestergade 1');
-      expect(url.searchParams.get('type')).toBe('adgangsadresse');
+      expect(url.searchParams.getAll('layer')).toEqual(['house', 'street']);
     });
 
     it('does not ask for empty text, and reports a failing service', async () => {

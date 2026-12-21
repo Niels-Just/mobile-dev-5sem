@@ -133,6 +133,10 @@ export function LocationPicker({ visible, title, selected, onSelect, onClose }: 
                     </Pressable>
                   ),
                 )}
+                {addresses.suggestions.length > 0 ? (
+                  // required by OpenStreetMap's licence
+                  <Text style={styles.attribution}>© OpenStreetMap contributors</Text>
+                ) : null}
                 {addresses.error ? <Text>{addresses.error}</Text> : null}
                 {places.length > 0 ? (
                   <Text style={styles.sectionTitle}>Our rental locations</Text>
