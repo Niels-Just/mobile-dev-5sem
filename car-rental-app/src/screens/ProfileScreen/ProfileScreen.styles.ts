@@ -39,7 +39,7 @@ export const styles = StyleSheet.create({
   avatarInitial: { fontSize: 22, fontWeight: '600', color: colors.primaryText },
   userText: { flex: 1, minWidth: 0 },
   userName: { fontSize: 18, fontWeight: '600', color: colors.ink },
-  userEmail: { fontSize: 13, color: colors.textSubtle, marginTop: 2 },
+  userEmail: { fontSize: 15, color: colors.textSubtle, marginTop: 2 },
 
   // Two tiles with the rental counts
   tiles: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.md },
@@ -70,7 +70,7 @@ export const styles = StyleSheet.create({
   rowDivider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
   rowLabel: { fontSize: 15, fontWeight: '500', color: colors.ink },
   rowRight: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
-  rowValue: { fontSize: 14, color: colors.textSubtle, flexShrink: 1 },
+  rowValue: { fontSize: 16, color: colors.textSubtle, flexShrink: 1 },
 
   // Personal details, shown under its row when opened
   details: { paddingBottom: spacing.md, gap: spacing.sm },

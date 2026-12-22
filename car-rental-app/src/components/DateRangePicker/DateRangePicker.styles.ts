@@ -13,6 +13,14 @@ import { colors, radius, shadows, spacing, typography } from '../../theme';
 const DAY_SIZE = 40;
 
 export const styles = StyleSheet.create({
+  // which tap is next, under the title
+  hint: {
+    ...typography.body,
+    color: colors.textMuted,
+    paddingHorizontal: spacing.xl,
+    marginBottom: spacing.sm,
+  },
+
   container: { flex: 1, backgroundColor: colors.background },
   header: {
     flexDirection: 'row',

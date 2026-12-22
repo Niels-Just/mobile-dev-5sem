@@ -27,7 +27,14 @@ export function BookingsScreen() {
   const { user } = useAuth();
   const { bookings, error, isLoading } = useUserBookings(user);
 
-  if (!user) return <LoginRequired title="My Rentals" message="Log in to see your bookings." />;
+  if (!user)
+    return (
+      <LoginRequired
+        title="My Rentals"
+        message="Your trips will show up here"
+        hint="Book as a guest and your trip appears here right away. Want your trips on every phone? A free account takes a minute."
+      />
+    );
 
   const { upcoming, past } = splitRentals(bookings);
   const today = todayIso();

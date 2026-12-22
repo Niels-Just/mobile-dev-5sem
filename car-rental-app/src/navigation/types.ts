@@ -19,9 +19,8 @@ export type HomeStackParamList = {
   Search: undefined;
   /**
    * Results are sorted nearest-first from `origin`, resolved on arrival.
-   * `driverAge` is a hard filter: only providers accepting that age are listed.
    */
-  SearchResults: { origin: SearchOrigin; driverAge?: number };
+  SearchResults: { origin: SearchOrigin; carTypes?: string[] };
 };
 
 export type MainTabParamList = {
@@ -31,7 +30,8 @@ export type MainTabParamList = {
 };
 
 export type RootStackParamList = {
-  Login: { redirectTo?: PendingRoute } | undefined;
+  /** `signUp` opens on the optional "create account" form */
+  Login: { redirectTo?: PendingRoute; signUp?: boolean } | undefined;
   MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   PreviewBooking: { car: Car };
   ActualBooking: { car: Car };

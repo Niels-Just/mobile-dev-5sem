@@ -3,7 +3,9 @@
     the way rental and travel sites do it: months
     scroll vertically, the first tap sets pick-up and
     the second sets return, with the days in between
-    highlighted. Past days cannot be picked, and a tap
+    highlighted. A line under the title says which
+    tap is next (user tests: testers missed that both
+    dates are picked in the same calendar). Past days cannot be picked, and a tap
     before the pick-up starts a new range.
     Next to each date is its time; tapping it swaps
     the calendar for a grid of half-hour slots.
@@ -191,6 +193,12 @@ export function DateRangePicker({ visible, period, onConfirm, onClose }: Props) 
               <X size={20} color={colors.ink} />
             </Pressable>
           </View>
+
+          <Text style={styles.hint}>
+            {nextDate === 'return'
+              ? 'Now tap the day you return the car.'
+              : 'Tap the day you pick up the car, then the day you return it.'}
+          </Text>
 
           {renderSummary('pickup')}
           {renderSummary('return')}

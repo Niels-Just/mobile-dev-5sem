@@ -18,8 +18,8 @@ export const styles = StyleSheet.create({
   divider: { borderBottomWidth: 1, borderBottomColor: colors.divider },
   text: { flex: 1, minWidth: 0 },
   name: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  meta: { fontSize: 13, color: colors.textSubtle, marginTop: 2 },
+  meta: { fontSize: 15, color: colors.textSubtle, marginTop: 2 },
   right: { alignItems: 'flex-end' },
-  total: { fontSize: 14, fontWeight: '600', color: colors.ink },
-  again: { fontSize: 12, fontWeight: '600', color: colors.primaryText, marginTop: 2 },
+  total: { fontSize: 16, fontWeight: '600', color: colors.ink },
+  again: { fontSize: 14, fontWeight: '600', color: colors.primaryText, marginTop: 2 },
 });

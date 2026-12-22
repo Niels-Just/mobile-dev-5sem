@@ -25,7 +25,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     justifyContent: 'center',
   },
-  statusText: { fontSize: 11, fontWeight: '600', color: colors.surface },
+  statusText: { fontSize: 12, fontWeight: '600', color: colors.surface },
   name: {
     fontSize: 21,
     fontWeight: '600',
@@ -33,7 +33,7 @@ export const styles = StyleSheet.create({
     color: colors.surface,
     marginTop: 10,
   },
-  meta: { fontSize: 13, color: colors.inkMuted, marginTop: 3 },
+  meta: { fontSize: 15, color: colors.inkMuted, marginTop: 3 },
   photo: {
     width: 92,
     height: 64,
@@ -53,9 +53,9 @@ export const styles = StyleSheet.create({
     borderTopColor: colors.inkBorder,
   },
   fact: { flex: 1, minWidth: 0 },
-  factLabel: { fontSize: 11, color: colors.inkMuted },
+  factLabel: { fontSize: 12, color: colors.inkMuted },
   factValue: { fontSize: 15, fontWeight: '600', color: colors.surface, marginTop: 2 },
-  reference: { fontFamily: monoFont, fontSize: 13 },
+  reference: { fontFamily: monoFont, fontSize: 15 },
 
   actions: { flexDirection: 'row', gap: spacing.sm },
   primaryAction: {
@@ -68,7 +68,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
   },
-  primaryActionText: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  primaryActionText: { fontSize: 16, fontWeight: '600', color: colors.ink },
   secondaryAction: {
     flex: 1,
     height: 46,
@@ -78,6 +78,6 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  secondaryActionText: { fontSize: 14, fontWeight: '600', color: colors.surface },
+  secondaryActionText: { fontSize: 16, fontWeight: '600', color: colors.surface },
   pressed: { opacity: 0.75 },
 });

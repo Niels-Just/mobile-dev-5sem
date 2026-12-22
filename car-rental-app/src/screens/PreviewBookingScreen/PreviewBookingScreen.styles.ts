@@ -47,7 +47,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.primaryTint,
     justifyContent: 'center',
   },
-  typeText: { fontSize: 12, fontWeight: '600', color: colors.primaryText },
+  typeText: { fontSize: 14, fontWeight: '600', color: colors.primaryText },
   name: {
     fontSize: 30,
     lineHeight: 32,
@@ -56,7 +56,7 @@ export const styles = StyleSheet.create({
     color: colors.ink,
     marginTop: 10,
   },
-  subtitle: { fontSize: 14, color: colors.textSubtle, marginTop: 6 },
+  subtitle: { fontSize: 16, color: colors.textSubtle, marginTop: 6 },
   status: { ...typography.caption, marginTop: spacing.sm },
   error: { color: colors.primaryText, fontWeight: '600' },
 
@@ -72,7 +72,7 @@ export const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   specValue: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  specLabel: { fontSize: 11, color: colors.textSubtle },
+  specLabel: { fontSize: 12, color: colors.textSubtle },
 
   sectionTitle: {
     fontSize: 18,
@@ -102,9 +102,9 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.ink,
     justifyContent: 'center',
   },
-  ratingText: { fontSize: 11, fontWeight: '600', color: colors.surface },
-  providerMeta: { fontSize: 12, color: colors.textSubtle, marginTop: 3 },
-  description: { fontSize: 13, lineHeight: 19, color: colors.textBody },
+  ratingText: { fontSize: 12, fontWeight: '600', color: colors.surface },
+  providerMeta: { fontSize: 14, color: colors.textSubtle, marginTop: 3 },
+  description: { fontSize: 15, lineHeight: 19, color: colors.textBody },
 
   // Pick-up card
   pickup: {
@@ -125,7 +125,7 @@ export const styles = StyleSheet.create({
   },
   pickupText: { flex: 1, minWidth: 0 },
   pickupName: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  pickupAddress: { fontSize: 13, color: colors.textSubtle, marginTop: 3 },
+  pickupAddress: { fontSize: 15, color: colors.textSubtle, marginTop: 3 },
   directions: {
     height: 38,
     paddingHorizontal: 14,
@@ -135,7 +135,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
-  directionsText: { fontSize: 13, fontWeight: '600', color: colors.ink },
+  directionsText: { fontSize: 15, fontWeight: '600', color: colors.ink },
 
   // Price bar pinned to the bottom
   bar: {

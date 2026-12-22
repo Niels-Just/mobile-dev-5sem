@@ -15,7 +15,7 @@ import type { MainTabParamList } from '../types';
 import { styles } from './TabBar.styles';
 
 const TABS: Record<keyof MainTabParamList, { label: string; icon: LucideIcon }> = {
-  Home: { label: 'Booking', icon: Search },
+  Home: { label: 'Search', icon: Search },
   Bookings: { label: 'My Rentals', icon: CalendarCheck },
   Account: { label: 'Profile', icon: User },
 };

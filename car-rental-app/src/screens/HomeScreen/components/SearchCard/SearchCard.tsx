@@ -1,147 +1,155 @@
 /* ___ SearchCard component ___________________________
-    The white card on the home screen: pick-up and
-    drop-off location, dates and times, driver age and
-    the "Search cars" button. All values come from the
-    useSearchForm hook through the `form` prop.
-    Tapping a location opens the LocationPicker, and
-    a date the DateRangePicker (dates and times).
+    The white card on the home screen, kept to three
+    rows after the user tests found the old card an
+    information overload: where, when and car type,
+    then "Search cars". Driver age is asked at the
+    booking, with the other personal details. Returning
+    somewhere else is one tap away. All values come
+    from the SearchContext, so they stay chosen all
+    the way to the booking.
    ____________________________________________________*/
 
-import { CalendarDays, MapPin, Search } from 'lucide-react-native';
+import { CalendarDays, CarFront, MapPin, Search } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { DateRangePicker } from '../../../../components/DateRangePicker/DateRangePicker';
+import { FilterPanel } from '../../../../components/FilterPanel/FilterPanel';
 import { InfoField } from '../../../../components/InfoField/InfoField';
 import { LocationPicker } from '../../../../components/LocationPicker/LocationPicker';
 import { PrimaryButton } from '../../../../components/PrimaryButton/PrimaryButton';
-import { Toggle } from '../../../../components/Toggle/Toggle';
-import { useSearchForm } from '../../../../hooks/useSearchForm';
+import { useSearch } from '../../../../context/SearchContext';
+import { useFilterOptions } from '../../../../hooks/useFilterOptions';
 import { colors } from '../../../../theme';
 import { originLabel } from '../../../../utils/deviceLocation';
-import { formatDay, MAX_DRIVER_AGE, MIN_DRIVER_AGE } from '../../../../utils/searchInput';
+import { EMPTY_SELECTION } from '../../../../utils/searchFilters';
+import { daysBetween, formatDay } from '../../../../utils/searchInput';
 import { styles } from './SearchCard.styles';
 
 type Props = {
-  form: ReturnType<typeof useSearchForm>;
   onSearch: () => void;
 };
 
-// Which field the picker is open for - null when it is closed
-type PickerTarget = 'pickup' | 'dropoff' | null;
+// Which sheet is open - null when none is
+type Sheet = 'pickup' | 'dropoff' | 'dates' | 'carType' | null;
 
-export function SearchCard({ form, onSearch }: Props) {
-  const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
-  const [calendarOpen, setCalendarOpen] = useState(false);
+export function SearchCard({ onSearch }: Props) {
+  const form = useSearch();
+  const { options } = useFilterOptions();
+  const [sheet, setSheet] = useState<Sheet>(null);
+  // shown after "Search cars" is pressed with no pick-up location
+  const [missingPickup, setMissingPickup] = useState(false);
+
+  const { period } = form;
+  const days = Math.max(daysBetween(period.pickupDate, period.returnDate), 1);
 
   return (
     <View style={styles.card}>
-      <Pressable onPress={() => setPickerTarget('pickup')} accessibilityRole="button">
+      <Pressable
+        onPress={() => setSheet('pickup')}
+        accessibilityRole="button"
+        accessibilityLabel="Pick-up location"
+      >
         <InfoField
-          label="Pick-up location"
-          value={originLabel(form.pickup)}
+          label="Pick-up"
+          value={form.pickup ? originLabel(form.pickup) : ''}
           placeholder="Where do you want to pick up?"
           icon={<MapPin size={20} color={colors.primary} />}
         />
       </Pressable>
+      {missingPickup && !form.pickup ? (
+        <Text style={styles.fieldError}>Choose where you want to pick up the car.</Text>
+      ) : null}
 
-      {/* Return to same location - toggles the drop-off field */}
-      <View style={styles.toggleRow}>
-        <Text style={styles.rowLabel}>Return to same location</Text>
-        <Toggle value={form.sameLocation} onChange={form.toggleSameLocation} />
-      </View>
-
-      {!form.sameLocation && (
-        <Pressable onPress={() => setPickerTarget('dropoff')} accessibilityRole="button">
+      {!form.sameLocation ? (
+        <Pressable
+          onPress={() => setSheet('dropoff')}
+          accessibilityRole="button"
+          accessibilityLabel="Return location"
+        >
           <InfoField
-            label="Drop-off location"
+            label="Return"
             value={form.dropoff ? originLabel(form.dropoff) : ''}
             placeholder="Where do you return the car?"
             icon={<MapPin size={20} color={colors.ink} />}
           />
         </Pressable>
-      )}
-
-      {/* Pick-up and return side by side - both open the calendar, where the
-          times are chosen too */}
-      <View style={styles.dateRow}>
-        <Pressable
-          style={styles.dateCell}
-          onPress={() => setCalendarOpen(true)}
-          accessibilityRole="button"
-          accessibilityLabel="Pick-up date"
-        >
-          <InfoField
-            label="Pick-up"
-            value={formatDay(form.period.pickupDate)}
-            subValue={form.period.pickupTime}
-            icon={<CalendarDays size={20} color={colors.primary} />}
-          />
-        </Pressable>
-        <Pressable
-          style={styles.dateCell}
-          onPress={() => setCalendarOpen(true)}
-          accessibilityRole="button"
-          accessibilityLabel="Return date"
-        >
-          <InfoField
-            label="Return"
-            value={formatDay(form.period.returnDate)}
-            subValue={form.period.returnTime}
-            icon={<CalendarDays size={20} color={colors.ink} />}
-          />
-        </Pressable>
-      </View>
-
-      {/* Driver age - only cars whose provider accepts it are searched */}
-      <View style={[styles.ageRow, form.driverAge === null && styles.ageRowInvalid]}>
-        <Text style={styles.rowLabel}>Driver age</Text>
-        <TextInput
-          value={form.driverAgeText}
-          onChangeText={form.setDriverAgeText}
-          keyboardType="number-pad"
-          maxLength={2}
-          selectTextOnFocus
-          accessibilityLabel="Driver age"
-          placeholder="Age"
-          placeholderTextColor={colors.iconMuted}
-          style={styles.ageInput}
-        />
-      </View>
-      {form.driverAge === null ? (
-        <Text style={styles.fieldError}>
-          Enter a driver age between {MIN_DRIVER_AGE} and {MAX_DRIVER_AGE}.
-        </Text>
       ) : null}
+      <Pressable onPress={form.toggleSameLocation} accessibilityRole="button" style={styles.link}>
+        <Text style={styles.linkText}>
+          {form.sameLocation ? '+ Return somewhere else' : 'Return to the same place'}
+        </Text>
+      </Pressable>
+
+      <Pressable
+        onPress={() => setSheet('dates')}
+        accessibilityRole="button"
+        accessibilityLabel="Rental dates"
+      >
+        <InfoField
+          label="When"
+          value={`${formatDay(period.pickupDate)} – ${formatDay(period.returnDate)}`}
+          subValue={`${period.pickupTime} – ${period.returnTime} · ${days} ${days === 1 ? 'day' : 'days'}`}
+          icon={<CalendarDays size={20} color={colors.primary} />}
+        />
+      </Pressable>
+
+      <Pressable
+        onPress={() => setSheet('carType')}
+        disabled={!options}
+        accessibilityRole="button"
+        accessibilityLabel="Car type"
+      >
+        <InfoField
+          label="Car type"
+          value={form.carTypes.length ? form.carTypes.join(', ') : 'Any car'}
+          icon={<CarFront size={20} color={colors.primary} />}
+        />
+      </Pressable>
 
       <PrimaryButton
         title="Search cars"
-        onPress={onSearch}
-        disabled={form.driverAge === null}
+        onPress={() => {
+          if (!form.pickup) setMissingPickup(true);
+          else onSearch();
+        }}
         icon={<Search size={19} color={colors.surface} strokeWidth={2.2} />}
       />
 
       <LocationPicker
-        visible={pickerTarget !== null}
-        title={pickerTarget === 'dropoff' ? 'Drop-off location' : 'Pick-up location'}
-        selected={pickerTarget === 'dropoff' ? form.dropoff : form.pickup}
+        visible={sheet === 'pickup' || sheet === 'dropoff'}
+        title={sheet === 'dropoff' ? 'Return location' : 'Pick-up location'}
+        selected={sheet === 'dropoff' ? form.dropoff : form.pickup}
         onSelect={(origin) => {
-          if (pickerTarget === 'dropoff') form.setDropoff(origin);
+          if (sheet === 'dropoff') form.setDropoff(origin);
           else form.setPickup(origin);
-          setPickerTarget(null);
+          setSheet(null);
         }}
-        onClose={() => setPickerTarget(null)}
+        onClose={() => setSheet(null)}
       />
 
       <DateRangePicker
-        visible={calendarOpen}
-        period={form.period}
-        onConfirm={(period) => {
-          form.setPeriod(period);
-          setCalendarOpen(false);
+        visible={sheet === 'dates'}
+        period={period}
+        onConfirm={(next) => {
+          form.setPeriod(next);
+          setSheet(null);
         }}
-        onClose={() => setCalendarOpen(false)}
+        onClose={() => setSheet(null)}
       />
+
+      {sheet === 'carType' && options ? (
+        <FilterPanel
+          options={options}
+          only="carTypes"
+          applied={{ ...EMPTY_SELECTION, carTypes: form.carTypes }}
+          onApply={(selection) => {
+            form.setCarTypes(selection.carTypes);
+            setSheet(null);
+          }}
+          onClose={() => setSheet(null)}
+        />
+      ) : null}
     </View>
   );
 }

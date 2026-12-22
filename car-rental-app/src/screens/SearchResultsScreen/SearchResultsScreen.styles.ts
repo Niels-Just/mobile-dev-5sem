@@ -37,7 +37,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     ...shadows.subtle,
   },
-  summaryTitle: { fontSize: 14, fontWeight: '600', color: colors.ink },
+  summaryTitle: { fontSize: 16, fontWeight: '600', color: colors.ink },
   summarySubtitle: typography.caption,
 
   // room for the floating tab bar
@@ -48,7 +48,7 @@ export const styles = StyleSheet.create({
   countRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   count: { fontSize: 15, fontWeight: '600', color: colors.ink },
   sortButton: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  sortText: { fontSize: 13, color: colors.textMuted },
+  sortText: { fontSize: 15, color: colors.textMuted },
   note: { ...typography.caption, marginTop: spacing.xs },
   error: { ...typography.caption, color: colors.primaryText, fontWeight: '600', marginTop: 6 },
 
@@ -69,6 +69,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.primaryTint,
     justifyContent: 'center',
   },
-  clearText: { fontSize: 14, fontWeight: '600', color: colors.primaryText },
+  clearText: { fontSize: 16, fontWeight: '600', color: colors.primaryText },
+  footer: { alignItems: 'center', marginTop: spacing.lg },
   loading: { ...typography.body, paddingHorizontal: spacing.xs },
 });

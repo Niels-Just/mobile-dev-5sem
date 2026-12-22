@@ -7,7 +7,7 @@
    ____________________________________________________*/
 
 import { ChevronDown, SlidersHorizontal } from 'lucide-react-native';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { SECTION_TITLES, type FilterSection } from '../../../../components/FilterPanel/FilterPanel';
 import { colors } from '../../../../theme';
@@ -64,12 +64,8 @@ export function FilterBar({
   const automaticOn = selection.transmission === 'automatic';
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={styles.scroll}
-      contentContainerStyle={styles.row}
-    >
+    // wraps onto a second line rather than scrolling, so no chip is cut off at the edge
+    <View style={styles.row}>
       <Pressable
         onPress={() => onOpen()}
         disabled={!enabled}
@@ -112,7 +108,7 @@ export function FilterBar({
       {chips.slice(2).map((chip) => (
         <Chip key={chip.section} {...chip} enabled={enabled} onPress={() => onOpen(chip.section)} />
       ))}
-    </ScrollView>
+    </View>
   );
 }
 

@@ -26,5 +26,5 @@ export const styles = StyleSheet.create({
   },
   textWrap: { flex: 1, minWidth: 0 },
   title: typography.itemTitle,
-  subtitle: { fontSize: 13, color: colors.textSubtle },
+  subtitle: { fontSize: 15, color: colors.textSubtle },
 });

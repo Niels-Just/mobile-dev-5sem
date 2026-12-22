@@ -11,7 +11,7 @@ describe('App', () => {
   it('starts on the login screen', async () => {
     await render(<App />);
 
-    expect(screen.getByText('Welcome')).toBeTruthy();
-    expect(screen.getByText('Continue as guest')).toBeTruthy();
+    expect(screen.getByText(/No account needed/)).toBeTruthy();
+    expect(screen.getByText('Find a car – no account needed')).toBeTruthy();
   });
 });

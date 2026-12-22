@@ -23,11 +23,15 @@ export function RootNavigator() {
           component={PreviewBookingScreen}
           options={{ headerShown: false, presentation: 'fullScreenModal' }}
         />
-        <Stack.Screen name="ActualBooking" component={ActualBookingScreen} />
+        <Stack.Screen
+          name="ActualBooking"
+          component={ActualBookingScreen}
+          options={{ headerShown: false }}
+        />
         <Stack.Screen
           name="BookingConfirmation"
           component={BookingConfirmationScreen}
-          options={{ headerBackVisible: false }}
+          options={{ headerShown: false, gestureEnabled: false }}
         />
       </Stack.Navigator>
     </NavigationContainer>

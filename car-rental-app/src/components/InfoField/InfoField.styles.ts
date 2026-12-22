@@ -20,5 +20,5 @@ export const styles = StyleSheet.create({
   label: typography.caption,
   value: { ...typography.value, marginTop: 2 },
   placeholder: { color: colors.iconMuted },
-  subValue: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
+  subValue: { fontSize: 15, color: colors.textMuted, marginTop: 2 },
 });

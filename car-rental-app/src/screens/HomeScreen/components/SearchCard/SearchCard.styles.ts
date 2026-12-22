@@ -17,40 +17,9 @@ export const styles = StyleSheet.create({
     ...shadows.card,
   },
 
-  // Rows with a label on the left and a control on the right
-  toggleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: spacing.xs,
-    paddingLeft: spacing.lg,
-    paddingRight: 10,
-  },
-  rowLabel: typography.body,
+  // "+ Return somewhere else"
+  link: { alignSelf: 'flex-start', paddingHorizontal: spacing.lg, paddingVertical: 2 },
+  linkText: { fontSize: 16, fontWeight: '600', color: colors.primaryText },
 
-  // Two date fields next to each other
-  dateRow: { flexDirection: 'row', gap: spacing.sm },
-  dateCell: { flex: 1 },
-
-  // Driver age row
-  ageRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.background,
-    borderRadius: radius.lg,
-    paddingVertical: 14,
-    paddingHorizontal: spacing.lg,
-  },
-  ageRowInvalid: { borderWidth: 1.5, borderColor: colors.primary },
-  ageInput: {
-    ...typography.value,
-    minWidth: 56,
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface,
-    textAlign: 'center',
-  },
   fieldError: { ...typography.caption, color: colors.primaryText, paddingHorizontal: spacing.lg },
 });

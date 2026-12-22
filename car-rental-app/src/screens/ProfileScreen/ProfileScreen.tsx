@@ -74,7 +74,14 @@ export function ProfileScreen() {
   const { bookings, error, isLoading } = useUserBookings(user);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
-  if (!user) return <LoginRequired title="Profile" message="Log in to see your account." />;
+  if (!user)
+    return (
+      <LoginRequired
+        title="Profile"
+        message="Book freely as a guest"
+        hint="You never need an account to book with CarBay. Booking often? A free account remembers your details and keeps every trip in one place."
+      />
+    );
 
   const upcoming = bookings.filter((b) => b.status === 'active').length;
   const completed = bookings.length - upcoming;

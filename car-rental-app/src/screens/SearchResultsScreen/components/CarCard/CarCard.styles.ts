@@ -22,10 +22,10 @@ export const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md },
   titleWrap: { flex: 1, minWidth: 0 },
   name: { fontSize: 18, fontWeight: '600', letterSpacing: -0.2, color: colors.ink },
-  subtitle: { fontSize: 13, color: colors.textSubtle, marginTop: 2 },
+  subtitle: { fontSize: 15, color: colors.textSubtle, marginTop: 2 },
   priceWrap: { alignItems: 'flex-end' },
   price: { fontSize: 20, fontWeight: '700', letterSpacing: -0.4, color: colors.ink },
-  perDay: { fontSize: 12, color: colors.textSubtle },
+  perDay: { fontSize: 14, color: colors.textSubtle },
 
   imageWell: {
     height: 150,
@@ -50,7 +50,7 @@ export const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.background,
   },
-  pillText: { fontSize: 13, fontWeight: '500', color: colors.ink },
+  pillText: { fontSize: 15, fontWeight: '500', color: colors.ink },
 
   footer: {
     flexDirection: 'row',
@@ -63,7 +63,7 @@ export const styles = StyleSheet.create({
     borderTopColor: colors.divider,
   },
   vendorWrap: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexShrink: 1 },
-  vendor: { fontSize: 14, fontWeight: '700', letterSpacing: -0.1, color: colors.ink },
+  vendor: { fontSize: 16, fontWeight: '700', letterSpacing: -0.1, color: colors.ink },
   locationWrap: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 },
-  location: { fontSize: 12, color: colors.textMuted, flexShrink: 1 },
+  location: { fontSize: 14, color: colors.textMuted, flexShrink: 1 },
 });

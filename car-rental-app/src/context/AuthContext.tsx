@@ -7,8 +7,13 @@ type AuthContextValue = {
   isGuest: boolean;
   /** Rejects with an ApiError whose message is displayable as-is. */
   login: (identity: string, password: string) => Promise<void>;
+  /** Optional account, for booking history and saved details; rejects like `login`. */
+  signUp: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
+  /** Browse without logging in. Restores the guest who booked on this phone before, if any. */
   continueAsGuest: () => void;
+  /** Logs a guest in under the account their booking is saved with; rejects with a displayable ApiError. */
+  bookAsGuest: (name: string, email: string) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -25,6 +30,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsGuest(false);
   }, []);
 
+  const signUp = useCallback(async (name: string, email: string, password: string) => {
+    setUser(await api.auth.signUp(name, email, password));
+    setIsGuest(false);
+  }, []);
+
   const logout = useCallback(() => {
     api.auth.logout();
     setUser(null);
@@ -35,11 +45,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     api.auth.logout();
     setUser(null);
     setIsGuest(true);
+    // so a guest finds earlier bookings under My Rentals
+    api.auth
+      .restoreGuest()
+      .then((restored) => restored && setUser(restored))
+      .catch(() => undefined);
+  }, []);
+
+  const bookAsGuest = useCallback(async (name: string, email: string) => {
+    setUser(await api.auth.guest(name, email));
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, isGuest, login, logout, continueAsGuest }),
-    [user, isGuest, login, logout, continueAsGuest],
+    () => ({ user, isGuest, login, signUp, logout, continueAsGuest, bookAsGuest }),
+    [user, isGuest, login, signUp, logout, continueAsGuest, bookAsGuest],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

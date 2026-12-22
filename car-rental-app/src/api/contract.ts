@@ -135,6 +135,17 @@ export type FilterOptions = {
 export type AuthApi = {
   /** Throws ApiError('unauthorized') when the credentials are refused. */
   login(identity: string, password: string): Promise<AuthUser>;
+  /** Creates an account and logs it in. Throws ApiError('invalid') with a displayable message. */
+  signUp(name: string, email: string, password: string): Promise<AuthUser>;
+  /**
+   * The account a guest books under. bookings.user_id is required, so a guest
+   * who books gets an account behind the scenes, made from name and email and
+   * remembered on this phone. Throws ApiError('invalid') when the email
+   * already belongs to a real account.
+   */
+  guest(name: string, email: string): Promise<AuthUser>;
+  /** The guest account remembered on this phone, logged in, or null. */
+  restoreGuest(): Promise<AuthUser | null>;
   logout(): void;
   /** The session restored from the token store, if any. */
   currentUser(): AuthUser | null;

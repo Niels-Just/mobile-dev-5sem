@@ -1,8 +1,8 @@
 /* ___ LoginScreen styles _____________________________
-    The CarBay mark at the top, the big title like on
-    the home screen, then the same white card with
-    grey fields and the orange button. "Continue as
-    guest" is a plain text button under the card.
+    The CarBay mark, the big promise, the orange
+    "Continue as guest" button, then a white card to
+    log in or create an optional account, with an
+    outlined button so the guest path stays first.
    ____________________________________________________*/
 
 import { StyleSheet } from 'react-native';
@@ -35,47 +35,39 @@ export const styles = StyleSheet.create({
   },
   brandName: { fontSize: 22, fontWeight: '700', letterSpacing: -0.4, color: colors.ink },
 
-  header: { marginTop: 48, paddingHorizontal: spacing.xs },
-  greeting: { fontSize: 14, fontWeight: '500', color: colors.textSubtle },
-  title: { ...typography.display, marginTop: spacing.xs },
+  header: { marginTop: 40, paddingHorizontal: spacing.xs },
+  title: { ...typography.display },
+  lead: { ...typography.body, fontSize: 17, lineHeight: 24, marginTop: spacing.md },
 
-  // Shown when a guest was sent here from the booking flow
-  notice: {
-    alignSelf: 'flex-start',
-    marginTop: spacing.lg,
-    marginHorizontal: spacing.xs,
-    paddingVertical: 6,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primaryTint,
-  },
-  noticeText: { fontSize: 13, fontWeight: '600', color: colors.primaryText },
+  // the main path: on as a guest
+  guestButton: { marginTop: spacing.xxl },
 
   card: {
     marginTop: spacing.xxl,
     backgroundColor: colors.surface,
     borderRadius: radius.xl,
-    padding: 10,
+    padding: spacing.lg,
     gap: spacing.sm,
     ...shadows.card,
   },
-  error: {
-    ...typography.caption,
-    color: colors.primaryText,
-    fontWeight: '600',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xs,
-  },
+  cardTitle: { fontSize: 18, fontWeight: '700', color: colors.ink, marginBottom: spacing.xs },
+  cardText: { ...typography.body },
+  benefit: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  error: { ...typography.body, color: colors.primaryText, fontWeight: '600' },
 
-  spacer: { flex: 1, minHeight: spacing.xxl },
-
-  guestButton: {
+  // Log in / Create account: outlined, so the guest button stays the main one
+  secondaryButton: {
     height: 52,
+    marginTop: spacing.xs,
     borderRadius: radius.pill,
+    borderWidth: 1.5,
+    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  guestPressed: { backgroundColor: colors.divider },
-  guestText: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  guestHint: { ...typography.caption, textAlign: 'center', marginTop: spacing.xs },
+  secondaryPressed: { backgroundColor: colors.divider },
+  secondaryText: { fontSize: 17, fontWeight: '600', color: colors.ink },
+
+  switchButton: { alignSelf: 'center', marginTop: spacing.lg, padding: spacing.sm },
+  switchText: { fontSize: 16, fontWeight: '600', color: colors.primaryText },
 });

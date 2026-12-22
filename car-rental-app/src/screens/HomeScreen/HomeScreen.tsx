@@ -1,33 +1,30 @@
 /* ___ HomeScreen _____________________________________
     The front page of the app ("Where are you driving
-    next?"): greeting, the search card, the cheapest
-    offers from the backend and recent searches.
-    All data comes from hooks - the screen itself
-    never calls the api or imports mock data.
+    next?"): greeting, the search card and, for guests,
+    CarBay's promise that no account is needed, with
+    the optional account one tap away. Nothing more. User tests: the offers and recent searches
+    under the search made the page feel overloaded,
+    and testers picked an offer instead of searching.
    ____________________________________________________*/
 
 import { useNavigation } from '@react-navigation/native';
-import { ScrollView, Text, View } from 'react-native';
+import { ShieldCheck } from 'lucide-react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '../../components/Avatar/Avatar';
 import { OnlineStatusHeader } from '../../components/OnlineStatusHeader';
 import { useAuth } from '../../context/AuthContext';
-import { useHighlightedCars } from '../../hooks/useHighlightedCars';
-import { useRecentSearches } from '../../hooks/useRecentSearches';
-import { useSearchForm } from '../../hooks/useSearchForm';
+import { useSearch } from '../../context/SearchContext';
 import type { HomeStackNavigation } from '../../navigation/types';
-import { OfferItem } from './components/OfferItem/OfferItem';
-import { RecentSearchItem } from './components/RecentSearchItem/RecentSearchItem';
+import { colors } from '../../theme';
 import { SearchCard } from './components/SearchCard/SearchCard';
 import { styles } from './HomeScreen.styles';
 
 export function HomeScreen() {
   const navigation = useNavigation<HomeStackNavigation<'Search'>>();
   const { user } = useAuth();
-  const form = useSearchForm();
-  const { recentSearches } = useRecentSearches();
-  const { cars, error, isLoading } = useHighlightedCars();
+  const form = useSearch();
 
   // Guests have no name, so they get a generic greeting and no avatar
   const firstName = user?.name.split(' ')[0];
@@ -35,7 +32,11 @@ export function HomeScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <OnlineStatusHeader />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.header}>
           <View>
             <Text style={styles.greeting}>{firstName ? `Hi ${firstName}` : 'Hi there'}</Text>
@@ -45,47 +46,35 @@ export function HomeScreen() {
         </View>
 
         <SearchCard
-          form={form}
           onSearch={() => {
-            // driver age is a hard filter, so never search without a valid one
-            if (form.driverAge === null) return;
+            if (!form.pickup) return;
             navigation.navigate('SearchResults', {
               origin: form.pickup,
-              driverAge: form.driverAge,
+              carTypes: form.carTypes,
             });
           }}
         />
 
-        {/* Cheapest offers, loaded from the backend */}
-        <Text style={styles.sectionTitle}>Highlighted offers</Text>
-        {error ? <Text style={styles.message}>{error}</Text> : null}
-        {isLoading ? <Text style={styles.message}>Loading offers…</Text> : null}
-        <View style={styles.list}>
-          {cars.map((car) => (
-            <OfferItem
-              key={car.id}
-              car={car}
-              onPress={() => navigation.navigate('PreviewBooking', { car })}
-            />
-          ))}
-        </View>
-
-        <Text style={styles.sectionTitle}>Recent searches</Text>
-        <View style={styles.list}>
-          {recentSearches.map((s) => (
-            <RecentSearchItem
-              key={s.id}
-              search={s}
-              onPress={() =>
-                navigation.navigate('SearchResults', {
-                  origin: { kind: 'place', place: s.place },
-                  // the age typed on the form still applies to a repeated search
-                  driverAge: form.driverAge ?? undefined,
-                })
-              }
-            />
-          ))}
-        </View>
+        {user ? null : (
+          <View style={styles.promise}>
+            <View style={styles.promiseTop}>
+              <ShieldCheck size={22} color={colors.primary} />
+              <Text style={styles.promiseTitle}>No account. No hassle.</Text>
+            </View>
+            <Text style={styles.promiseText}>
+              Find your car and book it as a guest. We only ask for your name, email and phone at
+              the very end.
+            </Text>
+            <Pressable
+              onPress={() => navigation.navigate('Login', { signUp: true })}
+              accessibilityRole="button"
+            >
+              <Text style={styles.promiseLink}>
+                Booking often? Save your details with a free account →
+              </Text>
+            </Pressable>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );

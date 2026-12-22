@@ -44,7 +44,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.primaryTint,
     justifyContent: 'center',
   },
-  findText: { fontSize: 14, fontWeight: '600', color: colors.primaryText },
+  findText: { fontSize: 16, fontWeight: '600', color: colors.primaryText },
 
   pastList: {
     backgroundColor: colors.surface,

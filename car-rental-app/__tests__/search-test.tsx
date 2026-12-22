@@ -206,17 +206,42 @@ function resultLocations() {
 
 async function openHomeAsGuest() {
   await render(<App />);
-  await fireEvent.press(screen.getByText('Continue as guest'));
+  await fireEvent.press(screen.getByText('Find a car – no account needed'));
   await waitFor(() => expect(screen.getByText('Search cars')).toBeTruthy());
 }
 
-describe('search from home', () => {
-  it('searches from the current location by default', async () => {
-    await openHomeAsGuest();
-    expect(screen.getByText('Current location')).toBeTruthy();
+async function chooseCurrentLocation() {
+  await fireEvent.press(screen.getByText('Where do you want to pick up?'));
+  await fireEvent.press(screen.getByText('Use my current location'));
+}
 
+/** search from the current location, and widen it past the 30 km cut-off */
+async function searchAllCars() {
+  await chooseCurrentLocation();
+  await fireEvent.press(screen.getByText('Search cars'));
+  await fireEvent.press(await screen.findByText('Show cars further away'));
+}
+
+describe('search from home', () => {
+  it('asks for a pick-up location, then lists cars within 30 km until asked for more', async () => {
+    await openHomeAsGuest();
+
+    // no location is filled in, so searching asks for one first
+    await fireEvent.press(screen.getByText('Search cars'));
+    expect(screen.getByText('Choose where you want to pick up the car.')).toBeTruthy();
+    expect(location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
+
+    await chooseCurrentLocation();
+    expect(screen.getByText('Current location')).toBeTruthy();
     await fireEvent.press(screen.getByText('Search cars'));
 
+    expect(await screen.findByText('Within 30 km of your current location')).toBeTruthy();
+    await waitFor(() => expect(resultLocations()).toEqual(['Aarhus C', 'Aarhus N']));
+    expect(
+      screen.getByText('Showing cars within 30 km, so you do not travel far to pick up.'),
+    ).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Show cars further away'));
     expect(await screen.findByText('Closest to your current location')).toBeTruthy();
     await waitFor(() => expect(resultLocations()[0]).toBe('Aarhus C'));
     expect(resultLocations()).toHaveLength(FIXTURE_CARS.length);
@@ -240,7 +265,7 @@ describe('search from home', () => {
     );
     await openHomeAsGuest();
 
-    await fireEvent.press(screen.getByText('Current location'));
+    await fireEvent.press(screen.getByText('Where do you want to pick up?'));
     const input = screen.getByPlaceholderText('Address, city, station or airport');
     await fireEvent.changeText(input, 'boulev');
 
@@ -254,60 +279,37 @@ describe('search from home', () => {
 
     await fireEvent.press(screen.getByText('Search cars'));
 
-    expect(await screen.findByText('Closest to Boulevarden 1, 9000 Aalborg')).toBeTruthy();
-    await waitFor(() => expect(resultLocations()[0]).toBe('Aalborg'));
-    expect(screen.getAllByText(/ km away$/)).toHaveLength(FIXTURE_CARS.length);
+    expect(await screen.findByText('Within 30 km of Boulevarden 1, 9000 Aalborg')).toBeTruthy();
+    await waitFor(() => expect(resultLocations()).toEqual(['Aalborg']));
     // an address is already located, so the device location is never asked for
     expect(location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
   });
 
-  it('keeps the tab bar on the results, and the Booking tab goes back to the search', async () => {
+  it('keeps the tab bar on the results, and the Search tab goes back to the search', async () => {
     await openHomeAsGuest();
-    await fireEvent.press(screen.getByText('Search cars'));
+    await searchAllCars();
     await waitFor(() => expect(resultLocations()).toHaveLength(FIXTURE_CARS.length));
 
     expect(screen.getByText('My Rentals')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Booking'));
+    await fireEvent.press(screen.getByText('Search'));
 
     await waitFor(() => expect(resultLocations()).toHaveLength(0));
     expect(screen.getByText('Search cars')).toBeTruthy();
   });
 
-  it('only lists providers that accept the driver age', async () => {
-    await openHomeAsGuest();
-    // only Avis (18+) takes a 20-year-old; Europcar, Hertz and Sixt need 21+
-    await fireEvent.changeText(screen.getByLabelText('Driver age'), '20');
-
-    await fireEvent.press(screen.getByText('Search cars'));
-
-    expect(await screen.findByText('Providers accepting a driver aged 20')).toBeTruthy();
-    await waitFor(() => expect(resultLocations()).toEqual(['Aalborg']));
-    expect(screen.getByText('Driver 18+')).toBeTruthy();
-  });
-
-  it('will not search with an invalid driver age', async () => {
-    await openHomeAsGuest();
-
-    await fireEvent.changeText(screen.getByLabelText('Driver age'), '17');
-
-    expect(screen.getByText('Enter a driver age between 18 and 99.')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Search cars'));
-    // still on Home: the results screen never opened
-    expect(screen.queryByText(/^Finding /)).toBeNull();
-    expect(location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
-  });
-
   it('picks the rental period in the calendar', async () => {
     await openHomeAsGuest();
-    const pickupDate = screen.getByLabelText('Pick-up date');
-    const returnDate = screen.getByLabelText('Return date');
+    const dates = screen.getByLabelText('Rental dates');
     const day = (offset: number) => formatDay(addDays(new Date(), offset));
 
-    // defaults: tomorrow and four days from now
-    expect(within(pickupDate).getByText(day(1))).toBeTruthy();
-    expect(within(returnDate).getByText(day(4))).toBeTruthy();
+    // defaults: tomorrow and four days from now, both shown in one field
+    expect(within(dates).getByText(`${day(1)} – ${day(4)}`)).toBeTruthy();
+    expect(within(dates).getByText('10:00 – 10:00 · 3 days')).toBeTruthy();
 
-    await fireEvent.press(returnDate);
+    await fireEvent.press(dates);
+    expect(
+      screen.getByText('Tap the day you pick up the car, then the day you return it.'),
+    ).toBeTruthy();
     expect(screen.getByText('3 days rental')).toBeTruthy();
 
     // yesterday cannot be picked (the calendar starts at this month, so on the
@@ -320,6 +322,7 @@ describe('search from home', () => {
     // first tap starts a new range, second tap ends it
     await fireEvent.press(screen.getByLabelText(day(2)));
     expect(screen.getByText('Select a return date')).toBeTruthy();
+    expect(screen.getByText('Now tap the day you return the car.')).toBeTruthy();
     // a day before the pick-up starts over instead of ending the range backwards
     await fireEvent.press(screen.getByLabelText(day(0)));
     await fireEvent.press(screen.getByLabelText(day(7)));
@@ -327,21 +330,15 @@ describe('search from home', () => {
 
     await fireEvent.press(screen.getByText('Confirm dates'));
 
-    expect(within(pickupDate).getByText(day(0))).toBeTruthy();
-    expect(within(returnDate).getByText(day(7))).toBeTruthy();
+    expect(within(dates).getByText(`${day(0)} – ${day(7)}`)).toBeTruthy();
   });
 
   it('chooses times next to the dates in the calendar, without changing the day count', async () => {
     await openHomeAsGuest();
-    const pickupBox = screen.getByLabelText('Pick-up date');
-    const returnBox = screen.getByLabelText('Return date');
+    const dates = screen.getByLabelText('Rental dates');
     const day = (offset: number) => formatDay(addDays(new Date(), offset));
 
-    // the home boxes show each date with its time underneath
-    expect(within(pickupBox).getByText('10:00')).toBeTruthy();
-    expect(within(returnBox).getByText('10:00')).toBeTruthy();
-
-    await fireEvent.press(pickupBox);
+    await fireEvent.press(dates);
     // the time sits next to the date in the sheet; tapping it swaps in the slots
     await fireEvent.press(screen.getByLabelText('Pick-up time'));
     expect(screen.queryByText('Mo')).toBeNull(); // calendar is hidden meanwhile
@@ -364,26 +361,40 @@ describe('search from home', () => {
 
     await fireEvent.press(screen.getByText('Confirm dates'));
 
-    expect(within(pickupBox).getByText(day(2))).toBeTruthy();
-    expect(within(pickupBox).getByText('14:30')).toBeTruthy();
-    expect(within(returnBox).getByText('18:00')).toBeTruthy();
+    expect(within(dates).getByText(`${day(2)} – ${day(2)}`)).toBeTruthy();
+    expect(within(dates).getByText('14:30 – 18:00 · 1 day')).toBeTruthy();
   });
 
   it('drops unconfirmed changes when the calendar is closed', async () => {
     await openHomeAsGuest();
-    const pickupBox = screen.getByLabelText('Pick-up date');
+    const dates = screen.getByLabelText('Rental dates');
 
-    await fireEvent.press(pickupBox);
+    await fireEvent.press(dates);
     await fireEvent.press(screen.getByLabelText('Pick-up time'));
     await fireEvent.press(screen.getByLabelText('07:00'));
     await fireEvent.press(screen.getByLabelText('Close'));
 
-    expect(within(pickupBox).getByText('10:00')).toBeTruthy();
+    expect(within(dates).getByText('10:00 – 10:00 · 3 days')).toBeTruthy();
+  });
+
+  it('carries the car type chosen on Home into the results', async () => {
+    await openHomeAsGuest();
+    await waitFor(() => expect(screen.getByLabelText('Car type')).toBeEnabled());
+    await fireEvent.press(screen.getByLabelText('Car type'));
+    await fireEvent.press(screen.getByLabelText('Car type: VAN'));
+    await fireEvent.press(screen.getByText('Apply filters'));
+    expect(within(screen.getByLabelText('Car type')).getByText('VAN')).toBeTruthy();
+
+    await searchAllCars();
+
+    expect(await screen.findByLabelText('Filters, 1 in use')).toBeTruthy();
+    const vans = FIXTURE_CARS.filter((car) => car.type === 'VAN');
+    await waitFor(() => expect(resultLocations()).toHaveLength(vans.length));
   });
 
   it('filters the results on separate fields loaded from the api', async () => {
     await openHomeAsGuest();
-    await fireEvent.press(screen.getByText('Search cars'));
+    await searchAllCars();
     await waitFor(() => expect(resultLocations()).toHaveLength(FIXTURE_CARS.length));
 
     await waitFor(() => expect(screen.getByLabelText('Filters')).toBeEnabled());
@@ -418,6 +429,7 @@ describe('search from home', () => {
   it('lists all cars, and says why, when the location cannot be had', async () => {
     location.requestForegroundPermissionsAsync.mockResolvedValue(permission(false));
     await openHomeAsGuest();
+    await chooseCurrentLocation();
 
     await fireEvent.press(screen.getByText('Search cars'));
 

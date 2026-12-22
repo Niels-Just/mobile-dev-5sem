@@ -32,6 +32,6 @@ export const styles = StyleSheet.create({
   },
   tabActive: { backgroundColor: colors.primary },
   tabPressed: { backgroundColor: colors.background },
-  label: { fontSize: 12, fontWeight: '600', color: colors.textMuted },
+  label: { fontSize: 14, fontWeight: '600', color: colors.textMuted },
   labelActive: { color: colors.surface },
 });

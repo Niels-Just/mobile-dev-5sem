@@ -1,5 +1,5 @@
 /* ___ FilterBar styles _______________________________
-    Horizontally scrolling pill chips. White with a
+    Pill chips that wrap onto a second line. White with a
     grey outline when unused, solid ink when a filter
     is in use. The round "all filters" button carries
     an orange count badge.
@@ -9,9 +9,7 @@ import { StyleSheet } from 'react-native';
 import { colors, radius, spacing } from '../../../../theme';
 
 export const styles = StyleSheet.create({
-  // bleeds to the screen edges so chips scroll under the page padding
-  scroll: { marginHorizontal: -spacing.lg },
-  row: { gap: spacing.sm, paddingHorizontal: spacing.lg },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 
   chip: {
     height: 40,
@@ -27,7 +25,7 @@ export const styles = StyleSheet.create({
   },
   chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   chipPlain: { paddingRight: spacing.lg },
-  chipText: { fontSize: 14, fontWeight: '500', color: colors.ink },
+  chipText: { fontSize: 16, fontWeight: '500', color: colors.ink },
   chipTextOn: { color: colors.surface },
   disabled: { opacity: 0.5 },
 
@@ -52,5 +50,5 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: { fontSize: 11, fontWeight: '700', color: colors.surface },
+  badgeText: { fontSize: 12, fontWeight: '700', color: colors.surface },
 });

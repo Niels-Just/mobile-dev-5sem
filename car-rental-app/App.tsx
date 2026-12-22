@@ -3,6 +3,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider } from './src/context/AuthContext';
 import { NetworkProvider } from './src/context/NetworkContext';
+import { SearchProvider } from './src/context/SearchContext';
 import { RootNavigator } from './src/navigation/RootNavigator';
 
 export default function App() {
@@ -10,8 +11,10 @@ export default function App() {
     <SafeAreaProvider>
       <NetworkProvider>
         <AuthProvider>
-          <RootNavigator />
-          <StatusBar style="auto" />
+          <SearchProvider>
+            <RootNavigator />
+            <StatusBar style="auto" />
+          </SearchProvider>
         </AuthProvider>
       </NetworkProvider>
     </SafeAreaProvider>

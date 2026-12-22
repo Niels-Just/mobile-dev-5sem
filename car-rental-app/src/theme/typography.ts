@@ -17,9 +17,9 @@ export const typography = {
   },
   value: { fontSize: 16, fontWeight: '600', color: colors.ink },
   itemTitle: { fontSize: 15, fontWeight: '600', color: colors.ink },
-  body: { fontSize: 14, color: colors.textBody },
-  caption: { fontSize: 12, color: colors.textSubtle },
-  section: { fontSize: 13, fontWeight: '600', color: colors.textSubtle },
+  body: { fontSize: 16, color: colors.textBody },
+  caption: { fontSize: 14, color: colors.textSubtle },
+  section: { fontSize: 15, fontWeight: '600', color: colors.textSubtle },
 } satisfies Record<string, TextStyle>;
 
 /** For booking references, so they read character by character. */

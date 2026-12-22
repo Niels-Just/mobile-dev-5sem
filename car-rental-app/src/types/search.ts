@@ -1,8 +1,7 @@
 /* ___ Search types ___________________________________
     Types for the search flow: where a search is made
     from, the rental location a user picks in the
-    LocationPicker, the rental period, and recent
-    searches.
+    LocationPicker and the rental period.
    ____________________________________________________*/
 
 import type { Coordinates } from '../api';
@@ -35,11 +34,4 @@ export type RentalPeriod = {
   pickupTime: string;
   returnDate: string;
   returnTime: string;
-};
-
-export type RecentSearch = {
-  id: string;
-  place: SelectedPlace;
-  dateRange: string;
-  carSize: string;
 };

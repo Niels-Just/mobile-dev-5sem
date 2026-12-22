@@ -3,7 +3,10 @@
     search is from, the filter chips (each opens the
     filter sheet), a sort toggle and the result cards.
     Results come from api.cars.search, nearest first
-    when the origin could be located.
+    when the origin could be located, and only within
+    RADIUS_KM of it until "Show cars further away"
+    (user tests: cars from other cities in the list
+    made testers unsure the search used their place).
    ____________________________________________________*/
 
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -34,6 +37,8 @@ type Props = Omit<NativeStackScreenProps<HomeStackParamList, 'SearchResults'>, '
   navigation: HomeStackNavigation<'SearchResults'>;
 };
 
+const RADIUS_KM = 30;
+
 type SortKey = 'nearest' | 'cheapest' | 'priciest';
 
 const SORT_LABELS: Record<SortKey, string> = {
@@ -46,7 +51,7 @@ const SORT_LABELS: Record<SortKey, string> = {
 type SheetState = { section?: FilterSection } | null;
 
 export function SearchResultsScreen({ navigation, route }: Props) {
-  const { origin, driverAge } = route.params;
+  const { origin, carTypes } = route.params;
   const reference = distanceReference(origin);
 
   // The search is the located origin + driver age (fixed for this screen) plus
@@ -54,7 +59,11 @@ export function SearchResultsScreen({ navigation, route }: Props) {
   // re-runs the search, so filtering is explicit rather than as-you-type.
   // `base` is null until the origin is located; no search runs before that.
   const [base, setBase] = useState<CarFilters | null>(null);
-  const [selection, setSelection] = useState<FilterSelection>(EMPTY_SELECTION);
+  const [selection, setSelection] = useState<FilterSelection>(() => ({
+    ...EMPTY_SELECTION,
+    carTypes: carTypes ?? [],
+  }));
+  const [showFarther, setShowFarther] = useState(false);
   const [sheet, setSheet] = useState<SheetState>(null);
   const [sortIndex, setSortIndex] = useState(0);
   const filterOptions = useFilterOptions();
@@ -73,24 +82,28 @@ export function SearchResultsScreen({ navigation, route }: Props) {
     resolveOrigin(origin).then((located) => {
       if (!isActive) return;
       if ('coordinates' in located) {
-        setBase({ near: located.coordinates, driverAge });
+        setBase({ near: located.coordinates });
       } else {
         setLocateError(located.error);
-        setBase({ driverAge });
+        setBase({});
       }
     });
 
     return () => {
       isActive = false;
     };
-  }, [origin, driverAge]);
+  }, [origin]);
 
   useEffect(() => {
     if (!base) return;
     let isActive = true;
 
     api.cars
-      .search({ ...base, ...selectionToFilters(selection) })
+      .search({
+        ...base,
+        ...selectionToFilters(selection),
+        radiusKm: showFarther ? undefined : RADIUS_KM,
+      })
       .then((results) => {
         if (!isActive) return;
         setCars(results);
@@ -108,7 +121,7 @@ export function SearchResultsScreen({ navigation, route }: Props) {
     return () => {
       isActive = false;
     };
-  }, [base, selection]);
+  }, [base, selection, showFarther]);
 
   function applyFilters(next: FilterSelection) {
     setIsLoading(true);
@@ -131,9 +144,25 @@ export function SearchResultsScreen({ navigation, route }: Props) {
 
   const status = !base
     ? `Finding ${reference}…`
-    : near
-      ? `Closest to ${reference}`
-      : 'All locations';
+    : !near
+      ? 'All locations'
+      : showFarther
+        ? `Closest to ${reference}`
+        : `Within ${RADIUS_KM} km of ${reference}`;
+
+  const fartherButton =
+    near && !showFarther ? (
+      <Pressable
+        onPress={() => {
+          setIsLoading(true);
+          setShowFarther(true);
+        }}
+        accessibilityRole="button"
+        style={styles.clearButton}
+      >
+        <Text style={styles.clearText}>Show cars further away</Text>
+      </Pressable>
+    ) : null;
 
   const listHeader =
     isLoading && !cars.length ? null : (
@@ -155,8 +184,10 @@ export function SearchResultsScreen({ navigation, route }: Props) {
           ) : null}
         </View>
         {locateError ? <Text style={styles.note}>{locateError} Showing all cars.</Text> : null}
-        {driverAge !== undefined ? (
-          <Text style={styles.note}>Providers accepting a driver aged {driverAge}</Text>
+        {near && !showFarther ? (
+          <Text style={styles.note}>
+            Showing cars within {RADIUS_KM} km, so you do not travel far to pick up.
+          </Text>
         ) : null}
         {filterOptions.error ? <Text style={styles.error}>{filterOptions.error}</Text> : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -168,8 +199,13 @@ export function SearchResultsScreen({ navigation, route }: Props) {
   ) : error ? null : (
     <View style={styles.emptyCard}>
       <Text style={styles.emptyTitle}>
-        {filterCount ? 'No cars match these filters' : 'No cars matched.'}
+        {filterCount
+          ? 'No cars match these filters'
+          : near && !showFarther
+            ? `No cars within ${RADIUS_KM} km`
+            : 'No cars found.'}
       </Text>
+      {fartherButton}
       {filterCount ? (
         <Pressable
           onPress={() => applyFilters(EMPTY_SELECTION)}
@@ -232,6 +268,9 @@ export function SearchResultsScreen({ navigation, route }: Props) {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={empty}
+        ListFooterComponent={
+          cars.length && fartherButton ? <View style={styles.footer}>{fartherButton}</View> : null
+        }
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         renderItem={({ item }) => (
           <CarCard
