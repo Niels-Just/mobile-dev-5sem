@@ -28,7 +28,8 @@
         {
           "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to use your location to find the cars closest to you."
         }
-      ]
+      ],
+      "expo-secure-store"
     ]
   }
 }
